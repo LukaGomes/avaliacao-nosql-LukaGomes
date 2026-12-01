@@ -3,6 +3,11 @@ import { HttpError } from '../utils/http-error';
 
 // Não envia stack trace, URI, credenciais ou detalhes internos ao consumidor da API.
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+  // JSON malformado no corpo (erro do express.json) é erro do cliente: 400, não 500.
+  if (err?.type === 'entity.parse.failed') {
+    res.status(400).json({ erro: 'JSON inválido no corpo da requisição.' });
+    return;
+  }
   const status = err instanceof HttpError ? err.statusCode : 500;
   const message = err instanceof HttpError ? err.message : 'Erro interno do servidor.';
   if (status === 500) console.error('Falha interna ao processar requisição.');
